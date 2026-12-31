@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>初夢アヒル杯 2027</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #000; color: #fff; font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif; -webkit-tap-highlight-color: transparent; }
+  body { display: grid; place-items: center; min-height: 100dvh; overflow: hidden; }
+  #stage { position: relative; width: min(100vw, 177.78dvh); aspect-ratio: 16 / 9; }
+  video { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .6s; }
+  video.on { opacity: 1; }
+  button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; }
+  button:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+  #start { position: absolute; inset: 0; background: #000 url(img/cover.jpg) center / cover; display: grid; place-items: end center; padding-bottom: 8%; transition: opacity .6s; z-index: 3; }
+  #start span, #again { font-weight: 700; font-size: clamp(16px, 2.4vmin + 6px, 30px); letter-spacing: .14em; text-indent: .14em; background: #c8202c; border-radius: 99px; padding: .55em 1.8em .6em; }
+  #ducks { position: absolute; inset: 0; z-index: 2; opacity: 0; transition: opacity .5s; visibility: hidden; }
+  #ducks.on { opacity: 1; visibility: visible; }
+  #ducks button { position: absolute; left: var(--x); top: 27%; width: 17%; height: 45%; transform: translateX(-50%); }
+  #ducks .face { display: none; }
+  #ducks .name { position: absolute; left: 6%; width: 88%; bottom: 8%; transition: transform .25s cubic-bezier(.3, 1.8, .5, 1); }
+  #ducks button:hover .name, #ducks button:focus-visible .name { transform: translateY(-14%) scale(1.12); }
+  #ducks button:active .name { transform: scale(.94); }
+  #again { position: absolute; z-index: 2; left: 50%; bottom: 4%; transform: translateX(-50%); }
+  .gone { opacity: 0; pointer-events: none; }
+  [hidden] { display: none !important; }
+  @media (orientation: portrait) {
+    #stage { margin-top: -34vw; }
+    #ducks { inset: 100% 0 auto; display: flex; flex-wrap: wrap; justify-content: center; gap: 16px 5%; padding: 18px 4%; }
+    #ducks button { position: static; width: 27%; height: auto; transform: none; display: grid; justify-items: center; }
+    #ducks .face { display: block; width: 86%; aspect-ratio: 1; border-radius: 50%; border: 3px solid #fff7ea; object-fit: cover; }
+    #ducks .name { position: relative; left: 0; bottom: auto; width: 100%; margin-top: -14%; }
+    #again { bottom: auto; top: calc(100% + 24px); white-space: nowrap; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<main id="stage">
+  <video id="a" playsinline preload="auto" src="v/opening.mp4"></video>
+  <video id="b" playsinline preload="none"></video>
+  <div id="ducks" role="group" aria-label="アヒルを選ぶ"></div>
+  <button id="again" hidden>もう一度えらぶ</button>
+  <button id="start" aria-label="はじめる"><span>はじめる</span></button>
+</main>
+<script src="list.js"></script>
+<script>
+  const $ = id => document.getElementById(id), opening = $('a'), race = $('b'), ducks = $('ducks'), again = $('again'), names = ['もち', 'ひつじ', '富士', 'なすび', '鷹'];
+  names.forEach((n, i) => {
+    if (!window.RACES[i + 1].length) return; // 映像がまだない子は、名札を出さない
+    const b = document.createElement('button'); b.style.setProperty('--x', window.PLACES[i] + '%'); b.setAttribute('aria-label', n);
+    b.innerHTML = `<img class="face" src="img/duck${i + 1}.jpg" alt=""><img class="name" src="img/name${i + 1}.png" alt="">`;
+    b.onclick = () => run(i + 1); ducks.append(b);
+  });
+  // まだ見ていない映像から選ぶ。全部見たら、直前のものだけ避けて最初から
+  function choose(d) {
+    const all = window.RACES[d], key = 'nenga2027-' + d; let seen = []; try { seen = JSON.parse(localStorage.getItem(key)) || []; } catch (e) {}
+    let rest = all.filter(v => !seen.includes(v)); if (!rest.length) { const last = seen[seen.length - 1]; seen = []; rest = all.length > 1 ? all.filter(v => v !== last) : all; }
+    const v = rest[Math.floor(Math.random() * rest.length)]; try { localStorage.setItem(key, JSON.stringify([...seen, v])); } catch (e) {} return v;
+  }
+  function pick() { ducks.classList.add('on'); }
+  function run(d) {
+    if (!ducks.classList.contains('on')) return; ducks.classList.remove('on'); again.hidden = true; opening.pause();
+    race.src = 'v/' + choose(d) + '.mp4'; race.play(); race.onplaying = () => { race.classList.add('on'); opening.classList.remove('on'); };
+  }
+  $('start').onclick = () => { $('start').classList.add('gone'); setTimeout(() => $('start').hidden = true, 700); opening.classList.add('on'); opening.play(); };
+  opening.ontimeupdate = () => { if (opening.currentTime > 17.2 && !opening.paused) pick(); };
+  race.onended = () => { again.hidden = false; };
+  again.onclick = () => { again.hidden = true; race.classList.remove('on'); opening.classList.add('on'); pick(); };
+</script>
+</body>
+</html>
