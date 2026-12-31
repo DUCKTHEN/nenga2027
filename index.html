@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>初夢アヒル杯 2027</title>
-<meta name="description" content="あけましておめでとうございます。今年の運勢、一羽えらんでください。">
+<meta name="description" content="あけましておめでとうございます。アヒルを1羽選ぶとレースが始まります。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="初夢アヒル杯 2027">
-<meta property="og:description" content="あけましておめでとうございます。今年の運勢、一羽えらんでください。">
+<meta property="og:description" content="あけましておめでとうございます。アヒルを1羽選ぶとレースが始まります。">
 <meta property="og:url" content="https://duckthen.github.io/nenga2027/">
 <meta property="og:image" content="https://duckthen.github.io/nenga2027/img/card.jpg?6">
 <meta name="twitter:card" content="summary_large_image">
@@ -102,10 +102,10 @@
   <div id="tools"><button id="first">最初から見る</button><button id="back" hidden>えらびなおす</button><button id="full" hidden>全画面</button></div>
   <div id="end" class="low"><button id="again" class="fuda">もう一度えらぶ</button><button id="first2">最初から見る</button></div>
   <a id="home" class="home on" href="https://duckthen.github.io/tools.html" target="_blank" rel="noopener"><span>CLTHEN PORTFOLIO</span></a>
-  <p id="dev" class="dev on">ダックレースは、ゲームも開発中です</p>
+  <p id="dev" class="dev on">ダックレースのゲームも開発中です</p>
   <button id="start" disabled><span class="top"><span class="title">初夢アヒル杯 2027</span></span><span class="low"><span class="fuda" id="go">よみこみ中</span><span class="note">音が出ます</span></span></button>
 </main>
-<script src="list.js?11"></script>
+<script>document.write(`<script src="list.js?${Date.now()}"><\/script>`); /* いつも新しい一覧を読む */</script>
 <script>
   let chosen = false; const $ = id => document.getElementById(id), opening = $('a'), race = $('b'), ducks = $('ducks'), again = $('again'), tools = $('tools'), home = $('home'), dev = $('dev'), names = ['もち', 'ひつじ', '富士', 'なすび', '鷹'];
   names.forEach((n, i) => {
@@ -122,9 +122,9 @@
   }
   const LOOP = 19.833, hint = $('hint'); // あいさつの映像は、ここから先が選ぶ場面のくり返し(48秒)
   function say(t) { hint.textContent = t || hint.textContent; hint.classList.toggle('on', !!t); }
-  function pick() { if (!ducks.classList.contains('on')) { ducks.classList.add('on'); hint.classList.remove('wait'); tools.classList.add('on', 'show'); say('応援するアヒルを、押してください'); } }
+  function pick() { if (!ducks.classList.contains('on')) { ducks.classList.add('on'); hint.classList.remove('wait'); tools.classList.add('on', 'show'); say('応援するアヒルを押してください'); } }
   // 映像は、全部読みこんでから始める。途中で止まらないように
-  const FILM = 'v/opening10.mp4', load = $('load'); let kept = '', real = false, turn = 0;
+  const FILM = 'v/opening11.mp4', load = $('load'); let kept = '', real = false, turn = 0;
   async function fetchFilm(url, tell) {
     try {
       const res = await fetch(url), total = +res.headers.get('content-length'); if (!res.ok || !res.body) throw 0;
