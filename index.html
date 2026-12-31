@@ -32,7 +32,7 @@
   @media (prefers-reduced-motion: reduce) { #hint.on::after, #ducks.on .name { animation: none; } }
   #again { position: absolute; z-index: 2; left: 50%; bottom: 4%; transform: translateX(-50%); }
   #stage.film { cursor: pointer; }
-  #hold { position: absolute; z-index: 1; left: 50%; top: 50%; width: 15%; min-width: 64px; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: #c8202c; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  #hold { position: absolute; z-index: 1; left: 50%; top: 50%; width: 6%; min-width: 52px; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: #c8202c; opacity: 0; transition: opacity .2s; pointer-events: none; }
   #hold::after { content: ''; position: absolute; left: 39%; top: 29%; border-style: solid; border-color: transparent transparent transparent #fff7ea; border-width: 0; width: 32%; height: 42%; background: #fff7ea; clip-path: polygon(0 0, 100% 50%, 0 100%); }
   #hold.on { opacity: 1; }
   .gone { opacity: 0; pointer-events: none; }
@@ -51,7 +51,7 @@
 </head>
 <body>
 <main id="stage">
-  <video id="a" playsinline preload="auto" src="v/opening2.mp4"></video>
+  <video id="a" playsinline preload="auto" src="v/opening3.mp4"></video>
   <video id="b" playsinline preload="none"></video>
   <div id="ducks" role="group" aria-label="アヒルを選ぶ"></div>
   <div id="hold" aria-hidden="true"></div>
@@ -59,7 +59,7 @@
   <button id="again" hidden>もう一度えらぶ</button>
   <button id="start" aria-label="はじめる"><span>はじめる</span></button>
 </main>
-<script src="list.js"></script>
+<script src="list.js?3"></script>
 <script>
   let chosen = false; const $ = id => document.getElementById(id), opening = $('a'), race = $('b'), ducks = $('ducks'), again = $('again'), names = ['もち', 'ひつじ', '富士', 'なすび', '鷹'];
   names.forEach((n, i) => {
