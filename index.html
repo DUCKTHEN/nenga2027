@@ -23,9 +23,9 @@
   #ducks .name { position: absolute; left: 6%; width: 88%; bottom: 8%; transition: transform .25s cubic-bezier(.3, 1.8, .5, 1); }
   #ducks button:hover .name, #ducks button:focus-visible .name { transform: translateY(-14%) scale(1.12); }
   #ducks button:active .name { transform: scale(.94); }
-  #hint { position: absolute; z-index: 2; left: 0; right: 0; top: 4.2%; text-align: center; font-weight: 700; font-size: clamp(15px, 2.6vmin + 4px, 32px); letter-spacing: .14em; color: #fff7ea; opacity: 0; transition: opacity .5s; pointer-events: none; }
+  #hint { position: absolute; z-index: 2; left: 0; right: 0; top: 0; height: 12.2%; margin: 0; display: flex; align-items: center; justify-content: center; gap: .6em; text-align: center; font-weight: 700; font-size: clamp(15px, 2.6vmin + 4px, 32px); letter-spacing: .14em; color: #fff7ea; opacity: 0; transition: opacity .5s; pointer-events: none; }
   #hint.on { opacity: 1; }
-  #hint.on::after { content: ''; display: block; width: .55em; height: .55em; margin: .1em auto 0; border: solid #fff7ea; border-width: 0 .12em .12em 0; transform: rotate(45deg); animation: down 1.4s ease-in-out infinite; }
+  #hint.on::after { content: ''; display: block; width: .55em; height: .55em; margin-top: -.3em; border: solid #fff7ea; border-width: 0 .12em .12em 0; transform: rotate(45deg); animation: down 1.4s ease-in-out infinite; }
   @keyframes down { 50% { transform: translateY(.35em) rotate(45deg); } }
   #ducks.on .name { animation: float 2.2s ease-in-out infinite; animation-delay: var(--d); }
   @keyframes float { 50% { translate: 0 -10%; } }
@@ -39,6 +39,7 @@
     #ducks button { position: static; width: 27%; height: auto; transform: none; display: grid; justify-items: center; }
     #ducks .face { display: block; width: 86%; aspect-ratio: 1; border-radius: 50%; border: 3px solid #fff7ea; object-fit: cover; }
     #ducks .name { position: relative; left: 0; bottom: auto; width: 100%; margin-top: -14%; }
+    #hint { top: auto; bottom: 100%; height: auto; padding-bottom: 6px; font-size: 4.4vw; letter-spacing: .08em; }
     #again { bottom: auto; top: calc(100% + 24px); white-space: nowrap; }
   }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
@@ -46,7 +47,7 @@
 </head>
 <body>
 <main id="stage">
-  <video id="a" playsinline preload="auto" src="v/opening.mp4"></video>
+  <video id="a" playsinline preload="auto" src="v/opening2.mp4"></video>
   <video id="b" playsinline preload="none"></video>
   <div id="ducks" role="group" aria-label="アヒルを選ぶ"></div>
   <p id="hint" role="status"></p>
