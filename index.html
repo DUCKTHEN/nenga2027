@@ -23,6 +23,13 @@
   #ducks .name { position: absolute; left: 6%; width: 88%; bottom: 8%; transition: transform .25s cubic-bezier(.3, 1.8, .5, 1); }
   #ducks button:hover .name, #ducks button:focus-visible .name { transform: translateY(-14%) scale(1.12); }
   #ducks button:active .name { transform: scale(.94); }
+  #hint { position: absolute; z-index: 2; left: 0; right: 0; top: 4.2%; text-align: center; font-weight: 700; font-size: clamp(15px, 2.6vmin + 4px, 32px); letter-spacing: .14em; color: #fff7ea; opacity: 0; transition: opacity .5s; pointer-events: none; }
+  #hint.on { opacity: 1; }
+  #hint.on::after { content: ''; display: block; width: .55em; height: .55em; margin: .1em auto 0; border: solid #fff7ea; border-width: 0 .12em .12em 0; transform: rotate(45deg); animation: down 1.4s ease-in-out infinite; }
+  @keyframes down { 50% { transform: translateY(.35em) rotate(45deg); } }
+  #ducks.on .name { animation: float 2.2s ease-in-out infinite; animation-delay: var(--d); }
+  @keyframes float { 50% { translate: 0 -10%; } }
+  @media (prefers-reduced-motion: reduce) { #hint.on::after, #ducks.on .name { animation: none; } }
   #again { position: absolute; z-index: 2; left: 50%; bottom: 4%; transform: translateX(-50%); }
   .gone { opacity: 0; pointer-events: none; }
   [hidden] { display: none !important; }
@@ -42,15 +49,16 @@
   <video id="a" playsinline preload="auto" src="v/opening.mp4"></video>
   <video id="b" playsinline preload="none"></video>
   <div id="ducks" role="group" aria-label="アヒルを選ぶ"></div>
+  <p id="hint" role="status"></p>
   <button id="again" hidden>もう一度えらぶ</button>
   <button id="start" aria-label="はじめる"><span>はじめる</span></button>
 </main>
 <script src="list.js"></script>
 <script>
-  const $ = id => document.getElementById(id), opening = $('a'), race = $('b'), ducks = $('ducks'), again = $('again'), names = ['もち', 'ひつじ', '富士', 'なすび', '鷹'];
+  let chosen = false; const $ = id => document.getElementById(id), opening = $('a'), race = $('b'), ducks = $('ducks'), again = $('again'), names = ['もち', 'ひつじ', '富士', 'なすび', '鷹'];
   names.forEach((n, i) => {
     if (!window.RACES[i + 1].length) return; // 映像がまだない子は、名札を出さない
-    const b = document.createElement('button'); b.style.setProperty('--x', window.PLACES[i] + '%'); b.setAttribute('aria-label', n);
+    const b = document.createElement('button'); b.style.setProperty('--x', window.PLACES[i] + '%'); b.style.setProperty('--d', i * -.43 + 's'); b.setAttribute('aria-label', n);
     b.innerHTML = `<img class="face" src="img/duck${i + 1}.jpg" alt=""><img class="name" src="img/name${i + 1}.png" alt="">`;
     b.onclick = () => run(i + 1); ducks.append(b);
   });
@@ -60,15 +68,19 @@
     let rest = all.filter(v => !seen.includes(v)); if (!rest.length) { const last = seen[seen.length - 1]; seen = []; rest = all.length > 1 ? all.filter(v => v !== last) : all; }
     const v = rest[Math.floor(Math.random() * rest.length)]; try { localStorage.setItem(key, JSON.stringify([...seen, v])); } catch (e) {} return v;
   }
-  function pick() { ducks.classList.add('on'); }
+  const LOOP = 19.833, hint = $('hint'); // あいさつの映像は、ここから先が選ぶ場面のくり返し(48秒)
+  function say(t) { hint.textContent = t || hint.textContent; hint.classList.toggle('on', !!t); }
+  function pick() { if (!ducks.classList.contains('on')) { ducks.classList.add('on'); say('応援するアヒルを、押してください'); } }
   function run(d) {
-    if (!ducks.classList.contains('on')) return; ducks.classList.remove('on'); again.hidden = true; opening.pause();
-    race.src = 'v/' + choose(d) + '.mp4'; race.play(); race.onplaying = () => { race.classList.add('on'); opening.classList.remove('on'); };
+    if (!ducks.classList.contains('on')) return; ducks.classList.remove('on'); chosen = true; again.hidden = true; const slow = setTimeout(() => say('入場しています'), 500);
+    race.src = 'v/' + choose(d) + '.mp4'; race.play(); race.onplaying = () => { clearTimeout(slow); say(''); race.classList.add('on'); opening.classList.remove('on'); opening.pause(); };
+    say('');
   }
   $('start').onclick = () => { $('start').classList.add('gone'); setTimeout(() => $('start').hidden = true, 700); opening.classList.add('on'); opening.play(); };
-  opening.ontimeupdate = () => { if (opening.currentTime > 17.2 && !opening.paused) pick(); };
+  opening.ontimeupdate = () => { if (opening.currentTime > 17.2 && !opening.paused && !chosen) pick(); };
+  opening.onended = () => { opening.currentTime = LOOP; opening.play(); };
   race.onended = () => { again.hidden = false; };
-  again.onclick = () => { again.hidden = true; race.classList.remove('on'); opening.classList.add('on'); pick(); };
+  again.onclick = () => { again.hidden = true; chosen = false; race.classList.remove('on'); opening.classList.add('on'); opening.currentTime = LOOP; opening.play(); pick(); };
 </script>
 </body>
 </html>
