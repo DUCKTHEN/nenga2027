@@ -48,6 +48,12 @@
   #hint { position: absolute; z-index: 2; left: 0; right: 0; top: 0; height: 12.2%; margin: 0; display: flex; align-items: center; justify-content: center; gap: .6em; text-align: center; font-weight: 700; font-size: clamp(15px, 2.6vmin + 4px, 32px); letter-spacing: .14em; color: #fff7ea; opacity: 0; transition: opacity .5s; pointer-events: none; }
   #hint.on { opacity: 1; }
   #hint.on::after { content: ''; display: block; width: .55em; height: .55em; margin-top: -.3em; border: solid #fff7ea; border-width: 0 .12em .12em 0; transform: rotate(45deg); animation: down 1.4s ease-in-out infinite; }
+  /* 1回目で選び、もう一度押すと決定 */
+  #ducks .ok { position: absolute; left: 50%; top: 100%; transform: translate(-50%, -30%) scale(.6); opacity: 0; transition: opacity .2s, transform .25s cubic-bezier(.3, 1.8, .5, 1); white-space: nowrap; font-size: clamp(14px, 2vmin + 4px, 24px); pointer-events: none; }
+  #ducks button[aria-pressed=true] .ok { opacity: 1; transform: translate(-50%, -30%); }
+  #ducks button[aria-pressed=true] { z-index: 1; }
+  #ducks button[aria-pressed=true] .name { transform: translateY(-14%) scale(1.22); }
+  #ducks.picked button[aria-pressed=false] .name, #ducks.picked button[aria-pressed=false] .face { opacity: .45; }
   @keyframes down { 50% { transform: translateY(.35em) rotate(45deg); } }
   #hint.wait::after { display: none; }
   #ducks.on .name { animation: float 2.2s ease-in-out infinite; animation-delay: var(--d); }
@@ -73,10 +79,11 @@
   [hidden] { display: none !important; }
   @media (orientation: portrait) {
     #stage { margin-top: -34vw; }
-    #ducks { inset: 100% 0 auto; display: flex; flex-wrap: wrap; justify-content: center; gap: 16px 5%; padding: 18px 4%; }
+    #ducks { inset: 100% 0 auto; display: flex; flex-wrap: wrap; justify-content: center; gap: 26px 5%; padding: 18px 4%; }
     #ducks button { position: static; width: 27%; height: auto; transform: none; display: grid; justify-items: center; }
     #ducks .face { display: block; width: 86%; aspect-ratio: 1; border-radius: 50%; border: 3px solid #fff7ea; object-fit: cover; }
     #ducks .name { position: relative; left: 0; bottom: auto; width: 100%; margin-top: -14%; }
+    #ducks button { position: relative; left: auto; top: auto; } #ducks .ok { top: 107%; font-size: 4vw; }
     #hint { top: auto; bottom: 100%; height: auto; padding-bottom: 6px; font-size: 4.4vw; letter-spacing: .08em; }
     .top { top: auto; bottom: 100%; height: auto; padding-bottom: 10px; }
     .low, #end { bottom: auto; top: 100%; height: auto; padding-top: 26px; flex-direction: column; }
@@ -111,9 +118,12 @@
   names.forEach((n, i) => {
     if (!window.RACES[i + 1].length) return; // 映像がまだない子は、名札を出さない
     const b = document.createElement('button'); b.style.setProperty('--x', window.PLACES[i] + '%'); b.style.setProperty('--d', i * -.43 + 's'); b.setAttribute('aria-label', n);
-    b.innerHTML = `<img class="face" src="img/duck${i + 1}.jpg" alt=""><img class="name" src="img/name${i + 1}.png" alt="">`;
-    b.onclick = () => run(i + 1); ducks.append(b);
+    b.innerHTML = `<img class="face" src="img/duck${i + 1}.jpg" alt=""><img class="name" src="img/name${i + 1}.png" alt=""><span class="fuda ok" aria-hidden="true">決定</span>`;
+    b.setAttribute('aria-pressed', 'false'); b.onclick = () => { if (b.getAttribute('aria-pressed') !== 'true') { mark(b); return; } if (performance.now() - markedAt > 400) run(i + 1); }; ducks.append(b);
   });
+  // 1回目は選ぶだけ。同じアヒルをもう一度押すと決定(続けて2回当たっただけでは決めない)
+  let markedAt = 0;
+  function mark(b) { ducks.classList.toggle('picked', !!b); for (const x of ducks.children) x.setAttribute('aria-pressed', String(x === b)); markedAt = performance.now(); if (b) say('もう一度押すと決定'); }
   // まだ見ていない映像から選ぶ。全部見たら、直前のものだけ避けて最初から
   function choose(d) {
     const all = window.RACES[d], key = 'nenga2027-' + d; let seen = []; try { seen = JSON.parse(localStorage.getItem(key)) || []; } catch (e) {}
@@ -122,7 +132,7 @@
   }
   const LOOP = 19.833, hint = $('hint'); // あいさつの映像は、ここから先が選ぶ場面のくり返し(48秒)
   function say(t) { hint.textContent = t || hint.textContent; hint.classList.toggle('on', !!t); }
-  function pick() { if (!ducks.classList.contains('on')) { ducks.classList.add('on'); hint.classList.remove('wait'); tools.classList.add('on', 'show'); say('応援するアヒルを押してください'); } }
+  function pick() { if (!ducks.classList.contains('on')) { ducks.classList.add('on'); hint.classList.remove('wait'); tools.classList.add('on', 'show'); mark(null); say('応援するアヒルを押してください'); } }
   // 映像は、全部読みこんでから始める。途中で止まらないように
   const FILM = 'v/opening11.mp4', load = $('load'); let kept = '', real = false, turn = 0;
   async function fetchFilm(url, tell) {
