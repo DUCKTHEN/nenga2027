@@ -31,6 +31,10 @@
   @keyframes float { 50% { translate: 0 -10%; } }
   @media (prefers-reduced-motion: reduce) { #hint.on::after, #ducks.on .name { animation: none; } }
   #again { position: absolute; z-index: 2; left: 50%; bottom: 4%; transform: translateX(-50%); }
+  #stage.film { cursor: pointer; }
+  #hold { position: absolute; z-index: 1; left: 50%; top: 50%; width: 15%; min-width: 64px; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: #c8202c; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  #hold::after { content: ''; position: absolute; left: 39%; top: 29%; border-style: solid; border-color: transparent transparent transparent #fff7ea; border-width: 0; width: 32%; height: 42%; background: #fff7ea; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+  #hold.on { opacity: 1; }
   .gone { opacity: 0; pointer-events: none; }
   [hidden] { display: none !important; }
   @media (orientation: portrait) {
@@ -50,6 +54,7 @@
   <video id="a" playsinline preload="auto" src="v/opening2.mp4"></video>
   <video id="b" playsinline preload="none"></video>
   <div id="ducks" role="group" aria-label="アヒルを選ぶ"></div>
+  <div id="hold" aria-hidden="true"></div>
   <p id="hint" role="status"></p>
   <button id="again" hidden>もう一度えらぶ</button>
   <button id="start" aria-label="はじめる"><span>はじめる</span></button>
@@ -73,13 +78,18 @@
   function say(t) { hint.textContent = t || hint.textContent; hint.classList.toggle('on', !!t); }
   function pick() { if (!ducks.classList.contains('on')) { ducks.classList.add('on'); say('応援するアヒルを、押してください'); } }
   function run(d) {
-    if (!ducks.classList.contains('on')) return; ducks.classList.remove('on'); chosen = true; again.hidden = true; const slow = setTimeout(() => say('入場しています'), 500);
+    if (!ducks.classList.contains('on')) return; ducks.classList.remove('on'); chosen = true; hold.classList.remove('on'); again.hidden = true; const slow = setTimeout(() => say('入場しています'), 500);
     race.src = 'v/' + choose(d) + '.mp4'; race.play(); race.onplaying = () => { clearTimeout(slow); say(''); race.classList.add('on'); opening.classList.remove('on'); opening.pause(); };
     say('');
   }
-  $('start').onclick = () => { $('start').classList.add('gone'); setTimeout(() => $('start').hidden = true, 700); opening.classList.add('on'); opening.play(); };
+  $('start').onclick = () => { $('start').classList.add('gone'); setTimeout(() => $('start').hidden = true, 700); opening.classList.add('on'); opening.play(); stage.classList.add('film'); };
   opening.ontimeupdate = () => { if (opening.currentTime > 17.2 && !opening.paused && !chosen) pick(); };
   opening.onended = () => { opening.currentTime = LOOP; opening.play(); };
+  // 映像を押すと止まり、もう一度押すと続きから
+  const stage = $('stage'), hold = $('hold');
+  function toggle() { const v = race.classList.contains('on') ? race : opening; if (!v.classList.contains('on') || v.ended || chosen && v === opening) return; if (v.paused) v.play(); else v.pause(); hold.classList.toggle('on', v.paused); }
+  stage.addEventListener('click', e => { if (!e.target.closest('button')) toggle(); });
+  document.addEventListener('keydown', e => { if (e.code === 'Space' && !(document.activeElement && document.activeElement.closest('button:not([hidden]):not(#start)'))) { e.preventDefault(); toggle(); } });
   race.onended = () => { again.hidden = false; };
   again.onclick = () => { again.hidden = true; chosen = false; race.classList.remove('on'); opening.classList.add('on'); opening.currentTime = LOOP; opening.play(); pick(); };
 </script>
