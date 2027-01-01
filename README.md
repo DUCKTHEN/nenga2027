@@ -9,9 +9,20 @@
 仕立て屋のトワルが実況を担当します。
 おみくじの結果は着順で決まります。
 
+## パドックが加わりました
+
+![パドックで羽ばたくタカ](img/paddock.jpg)
+
+レースの前にパドック紹介が流れるようになりました。
+トワルが5羽の調子を見て回ります。
+内容は3種類あって毎回ランダムに選ばれます。
+急ぐときは「パドックをとばす」で先に進めます。
+
 A New Year's card you can cheer for.
 Pick one of five lucky ducks and watch it race through a dreamlike bathhouse, with commentary by Toile the tailor.
 Where it finishes is your fortune for the year.
+
+New: before each race, Toile walks you through the paddock to see how the ducks are doing. One of three versions plays at random, and you can skip it.
 
 | 1 | 2 | 3 | 4 | 5 |
 |:-:|:-:|:-:|:-:|:-:|
