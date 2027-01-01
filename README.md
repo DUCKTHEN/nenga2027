@@ -34,3 +34,13 @@ New: before each race, Toile walks you through the paddock to see how the ducks 
 レースは1羽につき3本あります。もう一度えらぶと別のレースが見られます。
 
 [PR動画 / Trailer](https://duckthen.github.io/nenga2027/v/pr.mp4) ・ [ほかの作品 / More tools](https://duckthen.github.io/tools.html)
+
+## ライセンス / License
+
+© 2027 CLTHEN. All Rights Reserved.
+
+見ること、リンクやSNSでの紹介は歓迎です。
+映像、画像、音声、キャラクター、コードの無断転載、改変、再配布、商用利用、AIの学習への利用はご遠慮ください。
+
+You are welcome to watch it, link to it and share the link on social media.
+Please do not repost, modify, redistribute or use the films, images, audio, characters or code commercially, or use them to train AI, without permission.
