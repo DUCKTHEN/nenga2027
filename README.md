@@ -4,6 +4,8 @@
 
 **[▶ ブラウザで見る / Play in browser](https://duckthen.github.io/nenga2027/)**（音が出ます / with sound）
 
+**[▶ English version](https://duckthen.github.io/nenga2027-en/)**
+
 ブラウザで遊べる年賀状です。
 縁起もののアヒル5羽から1羽を選ぶと銭湯のコースでレースが始まります。
 仕立て屋のトワルが実況を担当します。
